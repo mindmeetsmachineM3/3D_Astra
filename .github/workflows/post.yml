@@ -1,9 +1,9 @@
 name: 3DAstra auto-post
-# 2 Reels a day (random times 12-14 and 19-21:30 IST). Product rotates through all banners.
+# 6 Reels a day (alternating: banner product, new idea) at random times between 9:00 and 22:00 IST.
 # The job wakes up every 10 minutes; a 10-second check (due.py) decides whether anything is due. If GitHub skipped some wake-ups, the next run posts every overdue slot (catch-up).
 on:
   schedule:                                  # GitHub often skips some of these. For a steady beat also add the free cron-job.org trigger (GITHUB_SETUP.md part 6).
-    - cron: "*/10 5-17 * * *"
+    - cron: "*/10 3-17 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -33,7 +33,7 @@ jobs:
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
       ASTRA_PER_DAY: ${{ vars.ASTRA_PER_DAY }}
       ASTRA_TTS: ${{ vars.ASTRA_TTS }}
-      ASTRA_NEW_RATIO: ${{ vars.ASTRA_NEW_RATIO }}
+      
       GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
       VOICE_PITCH: ${{ vars.VOICE_PITCH }}
     steps:

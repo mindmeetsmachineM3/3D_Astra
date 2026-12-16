@@ -3,7 +3,7 @@ name: 3DAstra MANUAL post
 on:
   workflow_dispatch:
     inputs:
-      count: {description: "How many Reels to post now (1-3)", default: "1"}
+      count: {description: "How many Reels to post now (1-6)", default: "1"}
       dry_run: {description: "Only build, do not post", type: boolean, default: false}
 concurrency: {group: astra-post, cancel-in-progress: false}
 permissions: {contents: write}
@@ -20,7 +20,7 @@ jobs:
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
       ASTRA_TTS: ${{ vars.ASTRA_TTS }}
-      ASTRA_NEW_RATIO: ${{ vars.ASTRA_NEW_RATIO }}
+      
       GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
     steps:
       - uses: actions/checkout@v4
