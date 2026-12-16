@@ -41,6 +41,11 @@ NAMES = {
     "santh balumama": ("संत बाळूमामा", "Sant Balumama", "saint"),
     "swami samarth": ("स्वामी समर्थ", "Swami Samarth", "saint"),
     "swami vivekanand": ("स्वामी विवेकानंद", "Swami Vivekananda", "saint"),
+    "captain america": ("सुपरहिरो मॉडेल", "Superhero model", "hero"),
+    "drdoom": ("सुपरहिरो मॉडेल", "Superhero model", "hero"),
+    "hulk": ("सुपरहिरो मॉडेल", "Superhero model", "hero"),
+    "ironman": ("सुपरहिरो मॉडेल", "Superhero model", "hero"),
+    "thor": ("सुपरहिरो मॉडेल", "Superhero model", "hero"),
     "couple statue": ("कपल स्टॅच्यू", "Couple statue", "custom"),
     "family statue": ("फॅमिली स्टॅच्यू", "Family statue", "custom"),
     "car key holder in car design": ("कार डिझाईन की-होल्डर", "Car-design key holder", "utility"),
@@ -48,22 +53,26 @@ NAMES = {
     "industrail parts": ("इंडस्ट्रियल पार्ट्स", "Industrial parts", "industrial"),
     "industrail parts reverse engineering": ("इंडस्ट्रियल पार्ट्स (रिव्हर्स इंजिनिअरिंग)", "Industrial parts (reverse engineering)", "industrial"),
 }
-EXCLUDE = {"captain america", "hulk", "ironman", "thor", "drdoom", "asamble avengers"}      # Marvel: not promoted automatically
+EXCLUDE = set()      # nothing is skipped by default (add names to exclude.txt to skip a banner)
 
 HOOKS = {   # curiosity first: the viewer must want to see the end. Marathi, short.
-    "god": ["ही मूर्ती हाताने कोरलेली नाही... मग कशी बनली?", "इतकी बारीक कलाकुसर... मशीनने कशी?", "देवघरातली मूर्ती थर थर करून बनते, बघा कशी!", "या मूर्तीवर किती थर असतील? अंदाज करा!"],
-    "jain": ["ही मूर्ती हाताने कोरलेली नाही... मग कशी बनली?", "इतकी शांत, इतकी बारीक... ही कशी बनली?", "एक कल्पना, आणि थर थर करून मूर्ती! बघा कशी?"],
-    "saint": ["ही मूर्ती हाताने कोरलेली नाही... मग कशी बनली?", "संगणकावरच्या डिझाईनपासून हातातल्या मूर्तीपर्यंत... बघा!", "इतकी हुबेहूब मूर्ती मशीनने कशी बनते?"],
-    "shivaji": ["छत्रपतींची ही मूर्ती... स्क्रीनवरून थेट तुमच्या हातात!", "इतकी बारीक कलाकुसर... मशीनने कशी? शेवटपर्यंत बघा!", "ही मूर्ती कशी जन्माला आली, ते बघा!"],
-    "sambhaji": ["शंभूराजांची ही मूर्ती... कशी बनली? बघा!", "संगणकावर डिझाईन, आणि मग थर थर मूर्ती! पाहा कशी?", "इतकी जिवंत मूर्ती मशीनने कशी? शेवटपर्यंत बघा!"],
-    "custom": ["अशी मूर्ती कशी बनते? शेवटपर्यंत बघा!", "तुमच्या आठवणींना असं रूप मिळालं तर? बघा कसं!", "हे बघून विश्वास बसणार नाही... ही मशीनने बनली!"],
+    "god": ["ही मूर्ती हाताने कोरलेली नाही... मग कशी बनली?", "इतकी बारीक कलाकुसर... machine ने कशी?", "देवघरातली मूर्ती layer by layer कशी बनते, बघा!", "ही मूर्ती किती layers मध्ये बनली असेल? Guess करा!"],
+    "jain": ["ही मूर्ती हाताने कोरलेली नाही... मग कशी बनली?", "इतकी शांत, इतकी बारीक... ही कशी बनली?", "एक idea, आणि layer by layer मूर्ती! बघा कशी?"],
+    "saint": ["ही मूर्ती हाताने कोरलेली नाही... मग कशी बनली?", "Computer वरच्या design पासून हातातल्या मूर्तीपर्यंत... बघा!", "इतकी हुबेहूब मूर्ती machine ने कशी बनते?"],
+    "shivaji": ["छत्रपतींची ही मूर्ती... स्क्रीनवरून थेट तुमच्या हातात!", "इतकी बारीक कलाकुसर... machine ने कशी? शेवटपर्यंत बघा!", "ही मूर्ती कशी जन्माला आली, ते बघा!"],
+    "sambhaji": ["शंभूराजांची ही मूर्ती... कशी बनली? बघा!", "Computer वर design, आणि मग layer by layer मूर्ती! पाहा कशी?", "इतकी जिवंत मूर्ती machine ने कशी? शेवटपर्यंत बघा!"],
+    "hero": ["असे superhero models बनवायला किती वेळ लागतो? बघा!", "ही action figure machine ने कशी बनते? शेवटपर्यंत बघा!", "तुमच्या favourite superhero चं model, तुमच्या हातात!"],
+    "idea": ["ही वस्तू आज कुठेच मिळणार नाही... आम्ही बनवू शकतो! बघा", "नवीन idea: {en}! कशी बनते बघा", "तुम्हाला अशी {en} हवी आहे का? बघा कशी बनते!", "हे आमचं नवीन concept: {en}. शेवटपर्यंत बघा!"],
+    "custom": ["अशी मूर्ती कशी बनते? शेवटपर्यंत बघा!", "तुमच्या आठवणींना असं रूप मिळालं तर? बघा कसं!", "हे बघून विश्वास बसणार नाही... ही machine ने बनली!"],
     "utility": ["रोजच्या वापराची ही वस्तू... कशी बनली? बघा!", "ही वस्तू दुकानात मिळणार नाही... आम्ही बनवतो! बघा कशी?", "तुमची कल्पना, आमचं प्रिंटर... पाहा काय बनलं!"],
-    "industrial": ["बाजारात न मिळणारा पार्ट? आम्ही बनवतो! बघा कसा?", "हा पार्ट कसा बनतो? शेवटपर्यंत बघा!", "एक कल्पना, आणि थर थर करून तयार पार्ट! बघा!"],
+    "industrial": ["बाजारात न मिळणारा पार्ट? आम्ही बनवतो! बघा कसा?", "हा पार्ट कसा बनतो? शेवटपर्यंत बघा!", "एक idea, आणि layer by layer तयार part! बघा!"],
 }
-IDEA = ["आधी एक कल्पना, मग संगणकावर 3D डिझाईन.", "सुरुवात होते एका कल्पनेपासून, आणि संगणकावर बनतं 3D मॉडेल."]
-PRINT = ["आणि मग 3D प्रिंटर, एक एक थर रचत, ती वस्तू तयार करतो.", "प्रिंटर थर थर रचत जातो, आणि पाहता पाहता आकार तयार होतो."]
-READY = ["आणि ही आहे तयार {name}!", "हीच ती {name}, तयार!"]
-CTA = ["तुमची आयडिया आम्हाला सांगा, आम्ही ती कोल्हापुरात तयार करू. आत्ताच संपर्क करा!", "तुमच्याकडेही एखादी कल्पना आहे? आम्हाला सांगा, आम्ही ती तयार करू. आत्ताच संपर्क करा!"]
+IDEA = ["सुरुवात होते एका idea पासून. आधी computer वर त्याचं 3D design बनतं.", "आधी एक idea, मग computer वर 3D design आणि CAD model तयार होतं."]
+TO_PRINTER = ["मग हे design आमच्या 3D printer मध्ये जातं.", "यानंतर ही file आमच्या 3D printer ला दिली जाते."]
+PRINT = ["आणि printer layer by layer, अगदी बारकाईने, तुमचं product तयार करतो.", "Printer layer by layer material रचत जातो, आणि पाहता पाहता shape तयार होतो."]
+READY = ["आणि ही आहे तयार {name}! बघा किती detailing आहे.", "हीच ती तयार {name}! किती सुंदर finishing आहे बघा."]
+USE = ["घरासाठी, office साठी किंवा gift साठी, तुमच्या मनासारखं custom design मिळतं.", "Home decor, gift किंवा business, तुम्हाला हवं तसं custom design बनवून मिळतं."]
+CTA = ["तुमच्याकडे काही idea आहे? आम्हाला सांगा, आम्ही ती तयार करू. आता contact करा आणि follow करा!", "तुमची idea आम्हाला सांगा, आम्ही ती कोल्हापुरात तयार करू. आत्ताच contact करा आणि follow करा!"]
 QUESTIONS = ["तुम्हाला पुढची कोणती मूर्ती किंवा वस्तू हवी? कमेंट करा 👇", "तुमच्या मनात कोणती आयडिया आहे? कमेंटमध्ये सांगा 👇", "ही वस्तू तुम्हाला कुठे ठेवायला आवडेल? कमेंट करा 👇"]
 
 BASE_TAGS = ["#3dprinting", "#3dprintingindia", "#3dprintedart", "#3dmodeling", "#productdesign", "#3dastra", "#ideatoobject", "#kolhapur", "#kolhapurkar", "#kolhapurcity", "#maharashtra", "#marathi"]
@@ -73,6 +82,7 @@ CAT_TAGS = {
     "saint": ["#murti", "#sant", "#homedecor", "#giftideas", "#devotionalart"],
     "shivaji": ["#chhatrapatishivajimaharaj", "#jaishivray", "#shivajimaharaj", "#maratha", "#shivrajya"],
     "sambhaji": ["#chhatrapatisambhajimaharaj", "#shambhuraje", "#jaishivray", "#maratha", "#shivajimaharaj"],
+    "hero": ["#superhero", "#actionfigure", "#3dprintedfigure", "#collectibles", "#giftideas"],
     "custom": ["#customgifts", "#giftideas", "#personalizedgifts", "#homedecor", "#statue"],
     "utility": ["#customdesign", "#giftideas", "#keyholder", "#homedecor", "#madeinindia"],
     "industrial": ["#prototyping", "#reverseengineering", "#industrialdesign", "#cad", "#manufacturing"],
@@ -112,14 +122,15 @@ def find_banners():
 def texts(prod, seed):
     """everything the Reel says and writes for one product (the same seed gives the same text)"""
     rg = random.Random(f"{seed}-{prod['key']}")
-    hook = rg.choice(HOOKS.get(prod["cat"], HOOKS["god"]))
-    lines = [hook, rg.choice(IDEA), rg.choice(PRINT), rg.choice(READY).format(name=prod["mr"]), rg.choice(CTA)]
-    tags = BASE_TAGS + CAT_TAGS.get(prod["cat"], [])
+    hook = rg.choice(HOOKS.get(prod["cat"], HOOKS["god"])).replace("{en}", prod["en"])
+    lines = [hook, rg.choice(IDEA), rg.choice(TO_PRINTER), rg.choice(PRINT), rg.choice(READY).format(name=prod["mr"]), rg.choice(USE), rg.choice(CTA)]
+    import ideas
+    tags = BASE_TAGS + (ideas.TAGS.get(prod.get("group"), []) + ["#newidea", "#concept"] if prod["cat"] == "idea" else CAT_TAGS.get(prod["cat"], []))
     rg.shuffle(tags)
     q = rg.choice(QUESTIONS)
     caption = (f"{hook}\n\n"
-               f"🔹 {prod['mr']}\n"
-               f"✅ तुमची आयडिया → CAD डिझाईन → 3D प्रिंट → तयार प्रॉडक्ट\n"
+               f"🔹 {prod['mr']}" + (" (नवीन concept design)" if prod["cat"] == "idea" else "") + "\n"
+               f"✅ तुमची idea → CAD design → 3D प्रिंट → तयार प्रॉडक्ट\n"
                f"📍 {CITY}\n"
                f"📞 ऑर्डर / चौकशी: {PHONE}\n"
                f"📧 {EMAIL}\n\n"

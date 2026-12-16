@@ -111,8 +111,15 @@ def glow_card(base, card, xy, color, k=1.0):
 class Reel:
     def __init__(self, prod, tx, seed):
         self.p, self.tx, self.seed = prod, tx, seed
-        im = Image.open(prod["path"]).convert("RGB")
-        self.hero, self.cad, self.prn, self.contact = (crop(im, k) for k in ("hero", "cad", "printer", "contact"))
+        if prod.get("image"):                                    # a NEW idea: concept picture + hologram made from it; printer/logo from any banner
+            import ideas
+            pic = Image.open(prod["image"]).convert("RGB")
+            self.hero, self.cad = pic, ideas.cad_look(pic)
+            im = Image.open(catalog.find_banners()[0]["path"]).convert("RGB")
+            self.prn, self.contact = crop(im, "printer"), crop(im, "contact")
+        else:
+            im = Image.open(prod["path"]).convert("RGB")
+            self.hero, self.cad, self.prn, self.contact = (crop(im, k) for k in ("hero", "cad", "printer", "contact"))
         self.logo = crop(im, "logo")
         s = self.logo.width
         m = Image.new("L", self.logo.size, 0); ImageDraw.Draw(m).ellipse((0, 0, s - 1, self.logo.height - 1), fill=255)
@@ -203,8 +210,22 @@ class Reel:
         sy = 520 + int(((u * 2.2) % 1) * self.cardh)
         d = ImageDraw.Draw(img)
         d.rectangle((90, sy - 3, 990, sy + 3), fill=CYAN + (255,))
-        text_block(img, "१. कल्पना ते 3D मॉडेल", self.f_hook, W // 2, 270, 960, fill=CYAN)
-        self.chip(img, "CAD मॉडेल तयार", 1610, CYAN, t)
+        text_block(img, "१. Idea ते 3D मॉडेल", self.f_hook, W // 2, 270, 960, fill=CYAN)
+        self.chip(img, "CAD model ready", 1610, CYAN, t)
+
+    def s_printer(self, img, u, t):
+        pr = self.card_img(self.prn, 1.0 + .12 * u, size=(920, 960))
+        glow_card(img, pr, (80, 520), ORANGE, 1)
+        text_block(img, "२. 3D printer मध्ये", self.f_hook, W // 2, 250, 960, fill=GOLD)
+        self.chip(img, "Printing सुरू!", 1610, ORANGE, t)
+
+    def s_use(self, img, u, t):
+        card = self.card_img(self.hero, 1.0 + .08 * u)
+        glow_card(img, card, (80, 520), GOLD, 1)
+        text_block(img, "तुमच्या मनासारखं Custom!", self.f_hook, W // 2, 250, 960, fill=WHITE)
+        names = ["घरासाठी", "Office साठी", "Gift साठी"]
+        k = min(2, int(u * 3))
+        self.chip(img, names[k], 1610, ORANGE, t)
 
     def s_print(self, img, u, t):
         d = ImageDraw.Draw(img)
@@ -228,14 +249,14 @@ class Reel:
             ImageDraw.Draw(gl).rectangle((80, ny - 14, 1000, ny + 14), fill=(255, 150, 40, 170))
             img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
             ImageDraw.Draw(img).rectangle((80, ny - 4, 1000, ny + 4), fill=(255, 230, 150, 255))
-        text_block(img, "२. थर थर प्रिंटिंग", self.f_hook, W // 2, 190, 960, fill=GOLD)
-        self.chip(img, f"थर {int(p * 100)}%", 1610, ORANGE, t)
+        text_block(img, "३. Layer by layer प्रिंटिंग", self.f_hook, W // 2, 190, 960, fill=GOLD)
+        self.chip(img, f"Layer {int(p * 100)}%", 1610, ORANGE, t)
 
     def s_ready(self, img, u, t):
         z = 1.0 + .12 * ease(u)
         card = self.card_img(self.hero, z)
         glow_card(img, card, (80, 520), GOLD, 1)
-        text_block(img, "३. तयार!", self.f_hook, W // 2, 150, 960, fill=GOLD)
+        text_block(img, "४. Ready!", self.f_hook, W // 2, 150, 960, fill=GOLD)
         text_block(img, self.p["mr"], self.f_mid, W // 2, 320, 940, fill=WHITE, sw=5)
         rg = random.Random(int(u * 12))
         d = ImageDraw.Draw(img)
@@ -245,7 +266,7 @@ class Reel:
             x, y = W / 2 + r * math.cos(a), 1000 + 0.9 * r * math.sin(a) * .8
             s = 6 + 6 * abs(math.sin(t * 4 + i))
             d.polygon([(x, y - s * 2), (x + s * .6, y), (x, y + s * 2), (x - s * .6, y)], fill=GOLD + (230,))
-        self.chip(img, "खास तुमच्यासाठी", 1610, ORANGE, t)
+        self.chip(img, "Concept design" if self.p["cat"] == "idea" else "तुमच्यासाठी custom", 1610, ORANGE, t)
 
     def s_cta(self, img, u, t):
         text_block(img, "तुमची आयडिया सांगा, आम्ही बनवू!", self.f_big, W // 2, 200, 960, fill=WHITE)
@@ -306,7 +327,7 @@ def render(prod, out, seed, fake=False, tmp="tmp", variants=True):
     tx = catalog.texts(prod, seed)
     r = Reel(prod, tx, int(abs(hash(seed + prod["key"])) % 10 ** 6))
     durs, vwav, vname = voice.build(tx["lines"], tmp, fake=fake)
-    scenes = list(zip(durs, [r.s_hook, r.s_cad, r.s_print, r.s_ready, r.s_cta], tx["lines"]))
+    scenes = list(zip(durs, [r.s_hook, r.s_cad, r.s_printer, r.s_print, r.s_ready, r.s_use, r.s_cta], tx["lines"]))
     total = sum(durs)
     mus = music.make(total + 1, seed + prod["key"], tmp / "music.wav")
     mixed = tmp / "mix.m4a"

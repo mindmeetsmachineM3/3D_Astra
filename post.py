@@ -3,7 +3,8 @@ python post.py            post what is due (catch-up of overdue slots)
 python post.py --now N    post N Reels right now
 python post.py --dry-run  build only (output/), no posting
 python post.py --diagnose check Instagram / Cloudinary / Gemini
-python post.py --fake     silent preview (no Gemini voice)"""
+python post.py --fake
+ASTRA_NEW_RATIO (0-1, default 0.5) = share of NEW-idea Reels; ASTRA_ONLY_IDEAS=1 = only new ideas     silent preview (no Gemini voice)"""
 import json, os, random, shutil, sys, traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -39,8 +40,29 @@ def pick(st):
     return left[0]
 
 
+def pick_idea(st, today, fake):
+    """a NEW idea + concept picture; None when the picture cannot be made (then a banner product is used)"""
+    import ideas
+    try:
+        idea = ideas.new_idea(f"{today}-{st.get('count', 0)}", st.get("ideas", []))
+        if fake:
+            raise RuntimeError("fake mode")
+        OUT.mkdir(exist_ok=True)
+        idea["image"] = str(ideas.draw(idea, OUT / f"idea_{st.get('count', 0)}.png"))
+        return idea
+    except Exception as ex:
+        print("new idea skipped:", str(ex)[:200])
+        return None
+
+
 def make_and_post(st, today, dry, fake, tag):
-    prod = pick(st)
+    prod = None
+    ratio = float(os.getenv("ASTRA_NEW_RATIO") or 0.5)          # share of posts that show a NEW idea instead of a banner product
+    if random.Random(f"r{today}{st.get('count', 0)}").random() < ratio or os.getenv("ASTRA_ONLY_IDEAS") == "1":
+        prod = pick_idea(st, today, fake)
+    is_idea = prod is not None
+    if not is_idea:
+        prod = pick(st)
     OUT.mkdir(exist_ok=True)
     stem = f"{today.replace('-', '')}_{tag}_{prod['key'].replace(' ', '_')[:40]}"
     mp4 = OUT / f"{stem}.mp4"
@@ -53,7 +75,10 @@ def make_and_post(st, today, dry, fake, tag):
     import ig
     mid = ig.reel(str(mp4), tx["caption"])
     ig.comment(mid, tx["first_comment"])
-    st.setdefault("used", []).append(prod["key"])
+    if is_idea:
+        st.setdefault("ideas", []).append(prod["en"])
+    else:
+        st.setdefault("used", []).append(prod["key"])
     st["count"] = st.get("count", 0) + 1
     print("POSTED", prod["key"], mid)
     return True
