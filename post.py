@@ -4,7 +4,7 @@ python post.py --now N    post N Reels right now
 python post.py --dry-run  build only (output/), no posting
 python post.py --diagnose check Instagram / Cloudinary / Gemini
 python post.py --fake
-ASTRA_NEW_RATIO (0-1, default 0.5) = share of NEW-idea Reels; ASTRA_ONLY_IDEAS=1 = only new ideas     silent preview (no Gemini voice)"""
+Reels alternate: banner product, new idea, banner product, ... (ASTRA_ONLY_IDEAS=1 = only new ideas)     silent preview (no Gemini voice)"""
 import json, os, random, shutil, sys, traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -57,8 +57,8 @@ def pick_idea(st, today, fake):
 
 def make_and_post(st, today, dry, fake, tag):
     prod = None
-    ratio = float(os.getenv("ASTRA_NEW_RATIO") or 0.5)          # share of posts that show a NEW idea instead of a banner product
-    if random.Random(f"r{today}{st.get('count', 0)}").random() < ratio or os.getenv("ASTRA_ONLY_IDEAS") == "1":
+    want_idea = st.get("next", "banner") == "idea" or os.getenv("ASTRA_ONLY_IDEAS") == "1"      # strict alternation: banner, new idea, banner, new idea...
+    if want_idea:
         prod = pick_idea(st, today, fake)
     is_idea = prod is not None
     if not is_idea:
@@ -80,7 +80,8 @@ def make_and_post(st, today, dry, fake, tag):
     else:
         st.setdefault("used", []).append(prod["key"])
     st["count"] = st.get("count", 0) + 1
-    print("POSTED", prod["key"], mid)
+    st["next"] = "banner" if is_idea else "idea"
+    print("POSTED", "IDEA" if is_idea else "BANNER", prod["key"], mid)
     return True
 
 
@@ -101,7 +102,7 @@ def main():
         n = int(a[i + 1]) if i + 1 < len(a) and a[i + 1].isdigit() else 1
         todo = [(f"m{k}", None) for k in range(n)]
     else:
-        todo = [(f"s{i}", i) for i, t in enumerate(slots.times(today)) if i not in st["done"] and t <= hm][: int(os.getenv("ASTRA_MAX_PER_RUN") or 2)]
+        todo = [(f"s{i}", i) for i, t in enumerate(slots.times(today)) if i not in st["done"] and t <= hm][: int(os.getenv("ASTRA_MAX_PER_RUN") or 3)]
     if not todo:
         print("nothing due. plan today:", slots.times(today))
         return

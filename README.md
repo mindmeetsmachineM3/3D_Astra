@@ -7,12 +7,12 @@
 2. Settings → Secrets and variables → Actions → **Secrets**: `IG_USER_ID`, `IG_ACCESS_TOKEN`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`, `GEMINI_API_KEY`.
 3. Actions → **3DAstra MANUAL post** → Run workflow → `dry_run` ✔ → पहिली चाचणी (फक्त बनवतो, पोस्ट नाही). Output artifact मध्ये MP4 पाहा.
 4. नंतर `dry_run` बंद करून `count 1` → खरी पोस्ट.
-5. रोजचे ऑटो-पोस्ट: दिवसाला 2 Reels (दुपारी 12–2, संध्याकाळी 7–9:30). बदलायचे: Variables → `ASTRA_PER_DAY` = 1, 2 किंवा 3. GitHub schedule कधी कधी चुकतो, म्हणून cron-job.org चा ट्रिगर वापरा (आधीच्या रेपोसारखाच).
+5. रोजचे ऑटो-पोस्ट: दिवसाला 6 Reels (सकाळी 9 ते रात्री 10, रँडम वेळा). बदलायचे: Variables → `ASTRA_PER_DAY` = 1, 2, 3 किंवा 6. GitHub schedule कधी कधी चुकतो, म्हणून cron-job.org चा ट्रिगर वापरा (आधीच्या रेपोसारखाच).
 
 ## ट्रेंडिंग गाणी – खरी गोष्ट
 Instagram API ने ट्रेंडिंग/कॉपीराइट गाणी जोडता येत नाहीत; तशी गाणी ऑटो-पोस्टमध्ये टाकल्यास रील काढले जाऊ शकते. म्हणून:
 - **ऑटो-पोस्ट**: मराठी आवाज + स्वतःचे कॉपीराइट-फ्री म्युझिक.
-- **ट्रेंडिंग गाणे हवे तेव्हा**: प्रत्येक रेंडरमध्ये `*_trend.mp4` (आवाज/म्युझिक नसलेला व्हिडिओ) मिळतो (Actions → output artifact). तो Instagram अॅपमध्ये अपलोड करा, तिथून ट्रेंडिंग गाणे निवडा, कॅप्शन `*.txt` मधून कॉपी करा.
+- **ट्रेंडिंग गाणे हवे तेव्हा**: Variable `ASTRA_TREND`=1 ठेवल्यास प्रत्येक रेंडरमध्ये `*_trend.mp4` (आवाज/म्युझिक नसलेला व्हिडिओ) मिळतो (Actions → output artifact). तो Instagram अॅपमध्ये अपलोड करा, तिथून ट्रेंडिंग गाणे निवडा, कॅप्शन `*.txt` मधून कॉपी करा.
 
 ## प्रॉडक्ट्स
 - नावे बॅनरच्या फाइलनावावरून; मराठी नावे `catalog.py` मधील `NAMES` मध्ये बदलता येतात.
@@ -27,5 +27,5 @@ Variables (ऐच्छिक): `GEMINI_TTS_VOICE` (Orus/Charon/Puck…), `ASTRA
 ## नवीन ideas (बॅनरमध्ये नसलेले प्रॉडक्ट्स)
 - Gemini रोज नवीन 3D-print करता येणारी idea (घर-डेकोर, गिफ्ट, देवघर, utility, industrial) शोधतो, Gemini image concept चित्र काढतो, आणि त्यावरून Reel बनतो (CAD hologram चित्रावरूनच बनतो).
 - हे "Concept design" म्हणून दाखवले जाते आणि कॅप्शनमध्ये "(नवीन concept design)" लिहिले जाते: चित्र AI चे आहे, खरी प्रिंट नाही, हे प्रामाणिकपणे सांगितले आहे.
-- किती टक्के पोस्ट नवीन ideas असाव्यात: Variable `ASTRA_NEW_RATIO` (0 ते 1, डिफॉल्ट 0.5). फक्त नवीन ideas हव्या तर `ASTRA_ONLY_IDEAS=1`.
+- पोस्ट्स आलटून पालटून येतात: बॅनरचे प्रॉडक्ट, नवीन idea, बॅनर, नवीन idea... (दिवसाला 6: 3 बॅनर + 3 नवीन ideas). फक्त नवीन ideas हव्या तर `ASTRA_ONLY_IDEAS=1`.
 - चित्र बनले नाही तर त्या दिवशी बॅनरचे प्रॉडक्ट वापरले जाते. Image model बदलायचे असल्यास Variable `GEMINI_IMAGE_MODEL`.
