@@ -33,6 +33,8 @@ jobs:
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
       ASTRA_PER_DAY: ${{ vars.ASTRA_PER_DAY }}
       ASTRA_TTS: ${{ vars.ASTRA_TTS }}
+      ASTRA_NEW_RATIO: ${{ vars.ASTRA_NEW_RATIO }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
       VOICE_PITCH: ${{ vars.VOICE_PITCH }}
     steps:
       - uses: actions/checkout@v4
