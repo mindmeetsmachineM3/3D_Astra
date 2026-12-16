@@ -9,6 +9,7 @@ import catalog, voice, music
 from ff import FFMPEG
 
 W, H, FPS = 1080, 1920, 30
+MUSIC = float(os.getenv("ASTRA_MUSIC") or 0)      # background music volume; 0 = voice only (default)
 F = Path(__file__).parent / "fonts"
 NAVY, NAVY2, ORANGE, GOLD, WHITE, CYAN = (7, 14, 32), (14, 28, 62), (255, 122, 24), (255, 200, 70), (255, 255, 255), (80, 200, 255)
 REG = {"hero": (.335, .375, .665, .615), "cad": (.725, .425, .99, .605), "printer": (.55, .20, 1.0, .455), "contact": (0, .895, 1, 1.0), "logo": (.075, .055, .245, .175)}
@@ -247,19 +248,25 @@ class Reel:
         self.chip(img, "खास तुमच्यासाठी", 1610, ORANGE, t)
 
     def s_cta(self, img, u, t):
-        text_block(img, "तुमची आयडिया सांगा,\nआम्ही बनवू!".replace("\n", " "), self.f_big, W // 2, 190, 960, fill=WHITE)
-        c = fit(self.contact, 920, 250)
-        glow_card(img, rounded(c, 30), (80, 760), ORANGE, 1)
+        text_block(img, "तुमची आयडिया सांगा, आम्ही बनवू!", self.f_big, W // 2, 200, 960, fill=WHITE)
+        card = Image.new("RGBA", (920, 470), (0, 0, 0, 0))
+        ImageDraw.Draw(card).rounded_rectangle((0, 0, 919, 469), 40, fill=(255, 122, 24, 255))
+        d0 = ImageDraw.Draw(card)
+        d0.text((460, 70), "संपर्क करा", font=self.f_mid, fill=WHITE, anchor="mm")
+        d0.text((460, 170), catalog.PHONE, font=font("Poppins-Bold.ttf", 82), fill=WHITE, anchor="mm")
+        d0.text((460, 270), catalog.EMAIL, font=font("Poppins-Medium.ttf", 42), fill=WHITE, anchor="mm")
+        d0.text((460, 345), "Instagram: @" + catalog.HANDLE, font=font("Poppins-Medium.ttf", 40), fill=WHITE, anchor="mm")
+        d0.text((460, 415), "कोल्हापूर", font=self.f_mid, fill=NAVY, anchor="mm")
+        glow_card(img, card, (80, 600), ORANGE, 1)
         d = ImageDraw.Draw(img)
-        d.text((W // 2, 1100), catalog.PHONE, font=font("Poppins-Bold.ttf", 78), fill=GOLD, anchor="mm", stroke_width=4, stroke_fill=(0, 0, 0))
-        d.text((W // 2, 1190), "@" + catalog.HANDLE, font=font("Poppins-Medium.ttf", 46), fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(0, 0, 0))
         s = 1 + .06 * math.sin(t * 6)
         bw, bh = int(620 * s), int(120 * s)
         b = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
-        ImageDraw.Draw(b).rounded_rectangle((0, 0, bw - 1, bh - 1), bh // 2, fill=ORANGE + (255,))
-        ImageDraw.Draw(b).text((bw / 2, bh / 2), "फॉलो करा", font=self.f_big if False else font("Mukta-ExtraBold.ttf", int(78 * s)), fill=WHITE, anchor="mm")
-        img.alpha_composite(b, (W // 2 - bw // 2, 1290))
-        d.text((W // 2, 1450), "रोज नवीन 3D प्रिंट्स पाहण्यासाठी", font=self.f_small, fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(0, 0, 0))
+        ImageDraw.Draw(b).rounded_rectangle((0, 0, bw - 1, bh - 1), bh // 2, fill=WHITE + (255,))
+        ImageDraw.Draw(b).text((bw / 2, bh / 2), "फॉलो करा", font=font("Mukta-ExtraBold.ttf", int(78 * s)), fill=ORANGE, anchor="mm")
+        img.alpha_composite(b, (W // 2 - bw // 2, 1200))
+        d.text((W // 2, 1380), "रोज नवीन 3D प्रिंट्स पाहण्यासाठी", font=self.f_small, fill=WHITE, anchor="mm", stroke_width=3, stroke_fill=(0, 0, 0))
+
 
     def frame(self, t, scenes, total, subtitles=True):
         img = self.bg.frame(t)
@@ -304,7 +311,7 @@ def render(prod, out, seed, fake=False, tmp="tmp", variants=True):
     mus = music.make(total + 1, seed + prod["key"], tmp / "music.wav")
     mixed = tmp / "mix.m4a"
     subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(vwav), "-i", str(mus), "-filter_complex",
-                    "[1:a]volume=0.5[m];[0:a]asplit=2[v][k];[m][k]sidechaincompress=threshold=0.03:ratio=8:attack=5:release=250[md];[v][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5,aformat=sample_rates=44100:channel_layouts=stereo",
+                    f"[1:a]volume={MUSIC}[m];[0:a]asplit=2[v][k];[m][k]sidechaincompress=threshold=0.03:ratio=8:attack=5:release=250[md];[v][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5,aformat=sample_rates=44100:channel_layouts=stereo",
                     "-c:a", "aac", "-b:a", "160k", str(mixed)], check=True)
     fr = lambda t: r.frame(t, scenes, total)
     encode(fr, total, mixed, out)
