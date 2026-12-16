@@ -20,6 +20,8 @@ jobs:
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
       ASTRA_TTS: ${{ vars.ASTRA_TTS }}
+      ASTRA_NEW_RATIO: ${{ vars.ASTRA_NEW_RATIO }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
