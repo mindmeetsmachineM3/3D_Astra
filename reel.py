@@ -321,7 +321,7 @@ def encode(frames_fn, total, audio, out):
         raise RuntimeError("ffmpeg failed")
 
 
-def render(prod, out, seed, fake=False, tmp="tmp", variants=True):
+def render(prod, out, seed, fake=False, tmp="tmp", variants=None):
     tmp = Path(tmp); tmp.mkdir(parents=True, exist_ok=True)
     out = Path(out)
     tx = catalog.texts(prod, seed)
@@ -336,6 +336,8 @@ def render(prod, out, seed, fake=False, tmp="tmp", variants=True):
                     "-c:a", "aac", "-b:a", "160k", str(mixed)], check=True)
     fr = lambda t: r.frame(t, scenes, total)
     encode(fr, total, mixed, out)
+    if variants is None:
+        variants = os.getenv("ASTRA_TREND") == "1"        # the extra silent "_trend" file only when asked
     if variants:
         encode(fr, total, None, out.with_name(out.stem + "_trend.mp4"))
     return {"total": total, "voice": vname, "tx": tx}
