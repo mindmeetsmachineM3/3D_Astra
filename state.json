@@ -1,10 +1,14 @@
 {
  "day": "2026-12-17",
- "done": [],
+ "done": [
+  0
+ ],
  "used": [
   "ch shivaji maharaj afajal cha kotala kadtana",
   "hunuman ji seating position",
-  "captain america"
+  "captain america",
+  "swami samarth"
  ],
- "count": 3
+ "count": 4,
+ "next": "idea"
 }
