@@ -1,7 +1,8 @@
 {
  "day": "2026-12-20",
  "done": [
-  0
+  0,
+  1
  ],
  "used": [
   "ch shivaji maharaj afajal cha kotala kadtana",
@@ -25,8 +26,9 @@
   "shree narsiwha on lotus",
   "industrail parts reverse engineering",
   "ch sambhaji maharaj ani siwha fight",
-  "mata padmavati"
+  "mata padmavati",
+  "ch sambhaji maharaj ashwarudh"
  ],
- "count": 22,
+ "count": 23,
  "next": "idea"
 }
