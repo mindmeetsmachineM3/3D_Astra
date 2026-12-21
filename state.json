@@ -1,12 +1,7 @@
 {
- "day": "2026-12-20",
+ "day": "2026-12-21",
  "done": [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5
+  0
  ],
  "used": [
   "ch shivaji maharaj afajal cha kotala kadtana",
@@ -35,8 +30,9 @@
   "shree mahadev",
   "drdoom",
   "bhagaan parshuram",
-  "chatrapati shivaji maharaj ashwarudh"
+  "chatrapati shivaji maharaj ashwarudh",
+  "swami vivekanand"
  ],
- "count": 27,
+ "count": 28,
  "next": "idea"
 }
