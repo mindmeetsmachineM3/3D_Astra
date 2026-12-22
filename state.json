@@ -2,7 +2,8 @@
  "day": "2026-12-22",
  "done": [
   0,
-  1
+  1,
+  2
  ],
  "used": [
   "ch shivaji maharaj afajal cha kotala kadtana",
@@ -39,8 +40,9 @@
   "industrail parts",
   "bhagwan bahubali on lotus",
   "thor",
-  "bhagwan bahubali"
+  "bhagwan bahubali",
+  "ironman"
  ],
- "count": 35,
+ "count": 36,
  "next": "idea"
 }
