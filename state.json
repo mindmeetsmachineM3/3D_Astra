@@ -1,12 +1,7 @@
 {
- "day": "2026-12-22",
+ "day": "2026-12-23",
  "done": [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5
+  0
  ],
  "used": [
   "ch shivaji maharaj afajal cha kotala kadtana",
@@ -47,8 +42,9 @@
   "ironman",
   "bal swarup datta",
   "car key holder in car design",
-  "shree datta"
+  "shree datta",
+  "family statue"
  ],
- "count": 39,
+ "count": 40,
  "next": "idea"
 }
