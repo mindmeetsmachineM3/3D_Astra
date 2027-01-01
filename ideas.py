@@ -395,30 +395,38 @@ def _gen_text(prompt):
 
 
 def new_idea(seed, used):
-    """-> dict like a catalog product (key, mr, en, cat='idea', group, prompt)"""
+    """-> dict like a catalog product (key, mr, en, cat='idea', group, prompt).
+    Your own list (BUILTIN) is used FIRST, in random order, no repeat until every idea is used. Gemini invents new ones only after that (or when ASTRA_GEMINI_IDEAS=1)."""
     rg = random.Random(seed)
-    t = _gen_text("Invent ONE new, practical or decorative product that a 3D printing studio in Kolhapur, India could print (home decor, desk items, gifts, devotional items, "
-                  "festival items, utility, small industrial parts). NOT a brand, NOT a movie/cartoon/game character, no logos. Avoid these already used: " + ", ".join(list(used)[-25:]) +
-                  '. Reply JSON: {"mr":"short Marathi name (Devanagari, English words allowed)","en":"English name","prompt":"one sentence describing the object visually, for an image model","group":"decor|gift|god|utility|industrial|shivaji"}')
-    idea = None
-    if t:
-        try:
-            j = json.loads(re.sub(r"^```\w*|```$", "", t.strip()))
-            if isinstance(j, list):
-                j = j[0]
-            if j.get("mr") and j.get("en") and j.get("prompt") and j["en"].lower() not in {u.lower() for u in used}:
-                idea = (j["mr"], j["en"], j["prompt"], j.get("group") if j.get("group") in TAGS else "decor")
-        except Exception:
-            pass
-    if not idea:
-        left = [b for b in BUILTIN if b[1].lower() not in {u.lower() for u in used}] or BUILTIN
+    usedl = {u.lower() for u in used}
+    left = [b for b in BUILTIN if b[1].lower() not in usedl]
+    idea, src_en = None, None
+    if left and os.getenv("ASTRA_GEMINI_IDEAS") != "1":
         idea = rg.choice(left)
+        src_en = idea[1]
+    else:
+        t = _gen_text("Invent ONE new, practical or decorative product that a 3D printing studio in Kolhapur, India could print (home decor, desk items, gifts, devotional items, "
+                      "festival items, utility, small industrial parts). NOT a brand, NOT a movie/cartoon/game character, no logos. Avoid these already used: " + ", ".join(list(used)[-25:]) +
+                      '. Reply JSON: {"mr":"short Marathi name (Devanagari, English words allowed)","en":"English name","prompt":"one sentence describing the object visually, for an image model","group":"decor|gift|god|utility|industrial|shivaji"}')
+        if t:
+            try:
+                j = json.loads(re.sub(r"^```\w*|```$", "", t.strip()))
+                if isinstance(j, list):
+                    j = j[0]
+                if j.get("mr") and j.get("en") and j.get("prompt") and j["en"].lower() not in usedl:
+                    idea = (j["mr"], j["en"], j["prompt"], j.get("group") if j.get("group") in TAGS else "decor")
+                    src_en = j["en"]
+            except Exception:
+                pass
+        if not idea:
+            idea = rg.choice(left or BUILTIN)
+            src_en = idea[1]
     mr, en, pr, grp = idea
     shown_mr, shown_en = GENERIC.get(grp, (mr, en))
     if grp in ORIGINAL:
         pr = rg.choice(ORIGINAL[grp]) + SAFE_NOTE
         en = f"{shown_en} {abs(hash(pr)) % 10000}"
-    return {"key": "idea " + en.lower(), "mr": shown_mr, "en": shown_en, "cat": "idea", "group": grp, "prompt": pr, "path": None, "excluded": False}
+    return {"key": "idea " + en.lower(), "mr": shown_mr, "en": shown_en, "src_en": src_en, "cat": "idea", "group": grp, "prompt": pr, "path": None, "excluded": False}
 
 
 def draw(idea, out):

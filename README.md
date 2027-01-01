@@ -29,3 +29,18 @@ Variables (ऐच्छिक): `GEMINI_TTS_VOICE` (Orus/Charon/Puck…), `ASTRA
 - हे "Concept design" म्हणून दाखवले जाते आणि कॅप्शनमध्ये "(नवीन concept design)" लिहिले जाते: चित्र AI चे आहे, खरी प्रिंट नाही, हे प्रामाणिकपणे सांगितले आहे.
 - पोस्ट्स आलटून पालटून येतात: बॅनरचे प्रॉडक्ट, नवीन idea, बॅनर, नवीन idea... (दिवसाला 6: 3 बॅनर + 3 नवीन ideas). फक्त नवीन ideas हव्या तर `ASTRA_ONLY_IDEAS=1`.
 - चित्र बनले नाही तर त्या दिवशी बॅनरचे प्रॉडक्ट वापरले जाते. Image model बदलायचे असल्यास Variable `GEMINI_IMAGE_MODEL`.
+
+
+## Tumche model clips (models/ folder)  – NAVA
+1. GitHub repo madhe **models** naavacha folder ahe. Navin model cha video (turntable/360 clip, mp4) tyat upload kara: **Add file > Upload files** > clip drag kara > Commit.
+2. **File cha naav = reel cha title.** Udaharan: `तुकाराम महाराज.mp4` => reel var "तुकाराम महाराज" disel ani caption madhe tech naav yeil. Naav chukla asel tar file var click > pencil (rename) > naav badla > Commit.
+   - Kram thevayla naava adhi number lava: `15 गणपती मूर्ती.mp4` (number title madhe disnar nahi).
+3. Baki sagla automatic: black patti kaadhne, zoom, sharpen, hook text, 360° badge, title card, shevti "STL / design hava asel tar contact kara" card, Marathi caption + hashtags + first comment.
+4. Roj kiti clips: default **2 clips + baki banner/idea**. Badalayla: Settings > Secrets and variables > Actions > Variables > `ASTRA_CLIPS_PER_DAY` (0 = clips nako, 6 = sagle clips).
+5. Test: Actions > 3DAstra auto-post > Run workflow > **dry_run** ani **only_clips** tick kara. Output artifact madhe mp4 + caption (.txt) milel. Post hot nahi.
+6. Post zalelya clips `state.json` madhe nond hotat, punha post hot nahit. Clip parat post karaychi asel tar `state.json` madhun `clips_done` madhe tya file cha naav kaadha.
+
+## Tumchya ideas (ideas.py)
+- `ideas.py` madhe `BUILTIN` list madhe tumchya 200+ ideas ahet. **Aata aadhi tyach ideas vaparlya jatat** (random kram, ek idea parat yenar nahi). Sagalya sampalya tarach Gemini navin ideas banavto.
+- Navin ideas jodayla: `ideas.py` ughda > pencil > `BUILTIN` chya shevti (`]` chya aadhi) navin oli takaa, format: `("मराठी नाव", "English name", "object cha short English description", "decor"),` > Commit. Group: decor, gift, god, utility, industrial, shivaji, (character/movie/car groups pan chalatat).
+- Gemini ideas pahijet tar variable `ASTRA_GEMINI_IDEAS` = 1 thava.
