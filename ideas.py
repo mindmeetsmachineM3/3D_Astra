@@ -343,6 +343,7 @@ BUILTIN = [
     ("गँडाल्फ (लॉर्ड ऑफ द रिंग्ज)", "Gandalf the Grey statue", "a wise bearded wizard in a pointed hat slamming his gnarled staff onto a stone bridge with flowing robes", "movie"),
     ("वॉल-ई (रोबोट मॉडेल)", "WALL-E articulated robot", "a charming weathered compact trash-compactor robot with expressive binocular eyes, treads, and a tiny potted plant", "movie"),
     ("जॅक स्केलिंग्टन (नाईटमेअर)", "Jack Skellington spiral hill", "a tall slender pinstripe-suited skeleton standing dramatically atop a curling Gothic hilltop", "movie"),
+    ("मराठी नाव", "English name", "object cha short English description", "decor"),
 ]
 
 
