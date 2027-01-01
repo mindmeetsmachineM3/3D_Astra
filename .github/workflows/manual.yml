@@ -5,6 +5,7 @@ on:
     inputs:
       count: {description: "How many Reels to post now (1-6)", default: "1"}
       dry_run: {description: "Only build, do not post", type: boolean, default: false}
+      only_clips: {description: "Use only your own model clips from the models/ folder", type: boolean, default: false}
 concurrency: {group: astra-post, cancel-in-progress: false}
 permissions: {contents: write}
 jobs:
@@ -20,6 +21,8 @@ jobs:
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
       ASTRA_TTS: ${{ vars.ASTRA_TTS }}
+      ASTRA_CLIPS_PER_DAY: ${{ vars.ASTRA_CLIPS_PER_DAY }}
+      ASTRA_ONLY_CLIPS: ${{ inputs.only_clips && '1' || '' }}
       
       GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
     steps:

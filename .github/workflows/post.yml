@@ -10,6 +10,10 @@ on:
         description: "Tick = build only, do NOT post (test). Untouched = posts what is due."
         type: boolean
         default: false
+      only_clips:
+        description: "Tick = use only your own model clips from the models/ folder (test with dry run)"
+        type: boolean
+        default: false
       diagnose:
         description: "Only check Instagram token, quota, Cloudinary and Gemini key"
         type: boolean
@@ -32,6 +36,8 @@ jobs:
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
       GEMINI_TTS_STYLE: ${{ vars.GEMINI_TTS_STYLE }}
       ASTRA_PER_DAY: ${{ vars.ASTRA_PER_DAY }}
+      ASTRA_CLIPS_PER_DAY: ${{ vars.ASTRA_CLIPS_PER_DAY }}
+      ASTRA_ONLY_CLIPS: ${{ inputs.only_clips && '1' || '' }}
       ASTRA_TTS: ${{ vars.ASTRA_TTS }}
       
       GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
