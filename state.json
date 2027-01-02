@@ -1,13 +1,6 @@
 {
- "day": "2026-12-28",
- "done": [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5
- ],
+ "day": "2027-01-02",
+ "done": [],
  "used": [
   "ram sita lakshman hanuman ji",
   "santh balumama",
@@ -46,5 +39,9 @@
   "devi annapurna"
  ],
  "count": 75,
- "next": "idea"
+ "next": "idea",
+ "clips_today": 1,
+ "clips_done": [
+  "01 ज्ञानेश्वर महाराज.mp4"
+ ]
 }
