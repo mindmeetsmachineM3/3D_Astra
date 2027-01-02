@@ -1,5 +1,5 @@
 """Professional edit of the client's turntable clips (models/ folder) -> 1080x1920 Reel: crop+zoom, grade, hook, title card, 360 badge, end card with contact, + caption."""
-import math, re, subprocess
+import math, os, re, subprocess
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -121,7 +121,7 @@ def analyse(path, sw, sh, dur):
 
 
 # ------------------------------------------------------------- render
-def render_clip(src, out, title, hook):
+def render_clip(src, out, title, hook, vwav=None):
     sw, sh, dur = probe(src)
     dur = min(dur, MAIN)
     info = analyse(src, sw, sh, dur)
@@ -132,7 +132,7 @@ def render_clip(src, out, title, hook):
           f"unsharp=5:5:0.9:5:5:0.0,eq=contrast=1.1:gamma=0.97:saturation=1.0,colorbalance=rh=0.035:bh=-0.03")
     nloop = max(int(dur * FPS), 2)
     dec = subprocess.Popen([FFMPEG, "-v", "error", "-t", str(dur), "-i", str(src), "-vf", f"{vf},fps={FPS},loop=loop=-1:size={nloop}:start=0", "-t", str(TOTAL), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-    enc = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+    enc = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *(["-i", str(vwav)] if vwav else ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]),
                             "-t", str(TOTAL), "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "3800k", "-bufsize", "7600k", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "96k", "-shortest", str(out)], stdin=subprocess.PIPE)
     bg = background()
     fm = feather_mask(W, VH)
@@ -256,8 +256,33 @@ def caption_for(path, k=0):
     return {"caption": cap, "first_comment": f"असे STL / डिझाईन हवे असल्यास DM करा किंवा 📞 {PHONE} वर संपर्क करा 🙏"}
 
 
+def narrate(title, hook, tmp):
+    """Marathi voice-over: line 1 with the hook (0.3 s), line 2 (contact call) during the end card (11.7 s). -> 15 s wav, or None (silent reel)"""
+    if os.getenv("ASTRA_NO_VOICE") == "1" or not (os.getenv("GEMINI_API_KEY") or (os.getenv("ASTRA_TTS") or "").lower() == "edge"):
+        return None
+    try:
+        import voice
+        tmp = Path(tmp); tmp.mkdir(parents=True, exist_ok=True)
+        l1 = f"{hook.replace(chr(10), ' ')} {title}. थ्रीडी स्कल्प्ट डिझाईन, सगळीकडून पाहा."
+        l2 = "असे STL, थ्रीडी डिझाईन हवे असल्यास, आत्ताच संपर्क करा."
+        parts = []
+        for i, (txt, start, room) in enumerate(((l1, 0.3, 11.0), (l2, 11.7, 3.1))):
+            d, w, _ = voice.build([txt], tmp / f"v{i}", fake=False)
+            n = ff.dur(w) - 0.9  # build() adds a 0.9 s tail
+            sp = max(1.0, n / room)
+            f2 = tmp / f"p{i}.wav"
+            subprocess.run([ff.FFMPEG, "-v", "error", "-y", "-i", str(w), "-af", f"atempo={min(sp, 1.6):.3f},adelay={int(start * 1000)}|{int(start * 1000)}", "-ar", "44100", "-ac", "1", str(f2)], check=True)
+            parts.append(f2)
+        out = tmp / "narr.wav"
+        subprocess.run([ff.FFMPEG, "-v", "error", "-y", "-i", str(parts[0]), "-i", str(parts[1]), "-filter_complex", "amix=inputs=2:normalize=0,apad", "-t", str(TOTAL), "-ar", "44100", "-ac", "2", str(out)], check=True)
+        return out
+    except Exception as ex:
+        print("voice failed, silent reel:", str(ex)[:200])
+        return None
+
+
 def make(path, out, k=0):
     """-> caption dict; writes the finished Reel to out"""
     hook = HOOKS[k % len(HOOKS)]
-    render_clip(path, out, title_of(path), hook)
+    render_clip(path, out, title_of(path), hook, narrate(title_of(path), hook, Path(out).parent / "_voice"))
     return caption_for(path, k)
