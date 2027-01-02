@@ -1,6 +1,8 @@
 {
  "day": "2027-01-02",
- "done": [],
+ "done": [
+  0
+ ],
  "used": [
   "ram sita lakshman hanuman ji",
   "santh balumama",
@@ -36,9 +38,10 @@
   "standing hanuman ji",
   "shree 1008 mahavir bhagwan on lotus",
   "family statue",
-  "devi annapurna"
+  "devi annapurna",
+  "bhagwan shree 1008 parshwanath"
  ],
- "count": 75,
+ "count": 76,
  "next": "idea",
  "clips_today": 1,
  "clips_done": [
