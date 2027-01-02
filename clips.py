@@ -256,33 +256,94 @@ def caption_for(path, k=0):
     return {"caption": cap, "first_comment": f"असे STL / डिझाईन हवे असल्यास DM करा किंवा 📞 {PHONE} वर संपर्क करा 🙏"}
 
 
-def narrate(title, hook, tmp):
-    """Marathi voice-over: line 1 with the hook (0.3 s), line 2 (contact call) during the end card (11.7 s). -> 15 s wav, or None (silent reel)"""
-    if os.getenv("ASTRA_NO_VOICE") == "1" or not (os.getenv("GEMINI_API_KEY") or (os.getenv("ASTRA_TTS") or "").lower() == "edge"):
-        return None
+def soft_music(total, seed, out):
+    """Calm, royalty-free ambient pad + soft bell arpeggio made by code (no samples). Fades in/out."""
+    import random, wave
+    SR = 44100
+    rg = random.Random(seed)
+    root = rg.choice([130.81, 146.83, 164.81, 174.61])
+    prog = rg.choice([[0, 5, 3, 7], [0, 3, 5, 7], [0, 7, 5, 3]])
+    maj = [0, 4, 7, 12]
+    n = int(total * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    bar = 3.75
+    for i in range(int(total / bar) + 2):
+        f0 = root * 2 ** (prog[i % 4] / 12)
+        s0, ln = int(i * bar * SR), int((bar + 1.2) * SR)
+        if s0 >= n:
+            break
+        tt = np.arange(min(ln, n - s0)) / SR
+        env = np.minimum(tt / 1.2, 1) * np.minimum((bar + 1.2 - tt) / 1.2, 1)
+        pad = sum(np.sin(2 * np.pi * f0 * 2 ** (m / 12) * tt + ph) + .5 * np.sin(2 * np.pi * f0 * 2 ** (m / 12) * 1.003 * tt) for m, ph in zip(maj, (0, 1, 2, 3)))
+        x[s0:s0 + len(tt)] += pad * env * .05
+        for j in range(8):
+            bs = s0 + int(j * bar / 8 * SR)
+            if bs >= n:
+                break
+            m = maj[(j * 3 + i) % 4] + 12
+            bt = np.arange(min(int(1.4 * SR), n - bs)) / SR
+            f = f0 * 2 ** (m / 12)
+            x[bs:bs + len(bt)] += (np.sin(2 * np.pi * f * bt) + .3 * np.sin(2 * np.pi * 2 * f * bt)) * np.exp(-bt / .45) * np.minimum(bt / .005, 1) * .04
+    x *= np.minimum(t / 1.0, 1) * np.minimum((total - t) / 1.5, 1)
+    x = x / max(np.abs(x).max(), 1e-6) * .8
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def narrate(title, hook, tmp, seed=0):
+    """Audio for the reel: soft background music (louder where nobody speaks, ducked under the voice) + Marathi voice-over.
+    Voice: line 1 with the hook (0.3 s), line 2 (contact call) on the end card (11.7 s). Returns a 15 s wav, or None = silent."""
+    tmp = Path(tmp); tmp.mkdir(parents=True, exist_ok=True)
+    mvol = float(os.getenv("ASTRA_CLIP_MUSIC") or 0.3)
+    music = None
+    if mvol > 0:
+        try:
+            music = tmp / "music.wav"
+            soft_music(TOTAL, seed, music)
+        except Exception as ex:
+            print("music failed:", str(ex)[:200]); music = None
+    voice_wav = None
+    if os.getenv("ASTRA_NO_VOICE") != "1" and (os.getenv("GEMINI_API_KEY") or (os.getenv("ASTRA_TTS") or "").lower() == "edge"):
+        try:
+            import voice
+            l1 = f"{hook.replace(chr(10), ' ')} {title}. थ्रीडी स्कल्प्ट डिझाईन, सगळीकडून पाहा."
+            l2 = "असे STL, थ्रीडी डिझाईन हवे असल्यास, आत्ताच संपर्क करा."
+            parts = []
+            for i, (txt, start, room) in enumerate(((l1, 0.3, 11.0), (l2, 11.7, 3.1))):
+                d, w, _ = voice.build([txt], tmp / f"v{i}", fake=False)
+                n = ff.dur(w) - 0.9  # build() adds a 0.9 s tail
+                sp = max(1.0, n / room)
+                f2 = tmp / f"p{i}.wav"
+                subprocess.run([ff.FFMPEG, "-v", "error", "-y", "-i", str(w), "-af", f"atempo={min(sp, 1.6):.3f},adelay={int(start * 1000)}|{int(start * 1000)}", "-ar", "44100", "-ac", "1", str(f2)], check=True)
+                parts.append(f2)
+            voice_wav = tmp / "voice_all.wav"
+            subprocess.run([ff.FFMPEG, "-v", "error", "-y", "-i", str(parts[0]), "-i", str(parts[1]), "-filter_complex", "amix=inputs=2:normalize=0,apad", "-t", str(TOTAL), "-ar", "44100", "-ac", "1", str(voice_wav)], check=True)
+        except Exception as ex:
+            print("voice failed:", str(ex)[:200]); voice_wav = None
+    out = tmp / "narr.wav"
+    F = ff.FFMPEG
     try:
-        import voice
-        tmp = Path(tmp); tmp.mkdir(parents=True, exist_ok=True)
-        l1 = f"{hook.replace(chr(10), ' ')} {title}. थ्रीडी स्कल्प्ट डिझाईन, सगळीकडून पाहा."
-        l2 = "असे STL, थ्रीडी डिझाईन हवे असल्यास, आत्ताच संपर्क करा."
-        parts = []
-        for i, (txt, start, room) in enumerate(((l1, 0.3, 11.0), (l2, 11.7, 3.1))):
-            d, w, _ = voice.build([txt], tmp / f"v{i}", fake=False)
-            n = ff.dur(w) - 0.9  # build() adds a 0.9 s tail
-            sp = max(1.0, n / room)
-            f2 = tmp / f"p{i}.wav"
-            subprocess.run([ff.FFMPEG, "-v", "error", "-y", "-i", str(w), "-af", f"atempo={min(sp, 1.6):.3f},adelay={int(start * 1000)}|{int(start * 1000)}", "-ar", "44100", "-ac", "1", str(f2)], check=True)
-            parts.append(f2)
-        out = tmp / "narr.wav"
-        subprocess.run([ff.FFMPEG, "-v", "error", "-y", "-i", str(parts[0]), "-i", str(parts[1]), "-filter_complex", "amix=inputs=2:normalize=0,apad", "-t", str(TOTAL), "-ar", "44100", "-ac", "2", str(out)], check=True)
+        if music and voice_wav:
+            # music rises in the silent parts, ducks under the voice
+            fc = (f"[0:a]volume={mvol * 1.6:.2f}[m];[1:a]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.02:ratio=8:attack=40:release=600:makeup=1[d];"
+                  f"[d][v]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95[o]")
+            subprocess.run([F, "-v", "error", "-y", "-i", str(music), "-i", str(voice_wav), "-filter_complex", fc, "-map", "[o]", "-t", str(TOTAL), "-ar", "44100", "-ac", "2", str(out)], check=True)
+        elif music:
+            subprocess.run([F, "-v", "error", "-y", "-i", str(music), "-af", f"volume={mvol * 1.6:.2f},apad", "-t", str(TOTAL), "-ar", "44100", "-ac", "2", str(out)], check=True)
+        elif voice_wav:
+            subprocess.run([F, "-v", "error", "-y", "-i", str(voice_wav), "-t", str(TOTAL), "-ar", "44100", "-ac", "2", str(out)], check=True)
+        else:
+            return None
         return out
     except Exception as ex:
-        print("voice failed, silent reel:", str(ex)[:200])
+        print("audio mix failed, silent reel:", str(ex)[:200])
         return None
 
 
 def make(path, out, k=0):
-    """-> caption dict; writes the finished Reel to out"""
+    """-> caption dict; writes the finished Reel (voice + soft music) to out"""
     hook = HOOKS[k % len(HOOKS)]
-    render_clip(path, out, title_of(path), hook, narrate(title_of(path), hook, Path(out).parent / "_voice"))
+    render_clip(path, out, title_of(path), hook, narrate(title_of(path), hook, Path(out).parent / "_voice", k + 7))
     return caption_for(path, k)
